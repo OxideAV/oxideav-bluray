@@ -5,7 +5,7 @@
 //! Object* virtual machine) into structured opcode + operand records.
 //!
 //! Phase 1 of the crate surfaces commands as opaque
-//! [`NavCommand`](super::movie_object::NavCommand) byte arrays; this
+//! [`NavCommand`] byte arrays; this
 //! module adds a *decoder* on top, so callers can introspect the
 //! group / sub-group / operation and the two operand words without an
 //! execution engine. We do not execute the commands — the VM model

@@ -5,7 +5,7 @@
 //! a directory tree, or a block device), walks the BDMV directory,
 //! enumerates titles, and presents each title as a clean 188-byte
 //! MPEG-TS byte stream consumable by the existing
-//! [`oxideav-pipeline`] + MPEG-TS demuxer.
+//! `oxideav-pipeline` + MPEG-TS demuxer.
 //!
 //! ## Scope
 //!

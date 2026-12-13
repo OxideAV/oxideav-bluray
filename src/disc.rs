@@ -924,11 +924,11 @@ struct ClipSeekInfo {
 /// produces a malformed mux at the join.
 ///
 /// One [`PtsContinuitySegment`] per PlayItem says: "between
-/// [`output_byte_start`] and [`output_byte_end`] every PES packet's
+/// `output_byte_start` and `output_byte_end` every PES packet's
 /// PTS is on the clip's local clock starting at
-/// [`clip_in_pts_90k`]; to lift it onto the title timeline add
+/// `clip_in_pts_90k`; to lift it onto the title timeline add
 /// `title_pts_start - clip_in_pts_90k`". The
-/// [`connection_condition`] tells the consumer whether the previous
+/// `connection_condition` tells the consumer whether the previous
 /// segment's PTS axis carries through (no reproject needed across
 /// the seam) or restarts (reproject required).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -967,7 +967,7 @@ pub struct PtsContinuitySegment {
     /// out-of-PlayItem and should be discarded by the demuxer.
     pub clip_out_pts_90k: u64,
     /// Clip-local 90 kHz PTS at which the STC sequence indexed by
-    /// [`stc_id_ref`] begins (CLPI `SequenceInfo` /
+    /// `stc_id_ref` begins (CLPI `SequenceInfo` /
     /// `presentation_start_time` doubled). `0` when the clip ships no
     /// SequenceInfo or `stc_id_ref` is out of range (homemade discs).
     /// A demuxer that uses MPEG-2 33-bit PTS wraparound math can use
@@ -1000,12 +1000,12 @@ pub struct PtsContinuitySegment {
 /// IDR) or land on the wrong elementary-stream PID.
 ///
 /// One [`AngleChangePoint`] therefore says: "at output-byte
-/// [`output_byte`] (title-PTS [`title_pts_90k`]), every alternate
+/// `output_byte` (title-PTS `title_pts_90k`), every alternate
 /// angle has an aligned I-frame; an angle switch performed at
 /// exactly this byte will produce a clean cut." The caller drives the
 /// switch by:
 ///
-/// 1. Reading up to [`output_byte`] on the current
+/// 1. Reading up to `output_byte` on the current
 ///    [`TitleSource`].
 /// 2. Closing the current source.
 /// 3. Calling [`Disc::open_title_with_angle`] with the new angle index.
@@ -1014,9 +1014,9 @@ pub struct PtsContinuitySegment {
 ///
 /// The struct exposes both the title-relative PTS / output byte
 /// (driver-side scheduling), the clip-local PTS / SPN
-/// ([`clip_pts_90k`] / [`spn`] — the raw EP_map values, useful for
+/// (`clip_pts_90k` / `spn` — the raw EP_map values, useful for
 /// verification against the per-clip CPI dump), and the owning
-/// [`play_item_index`] / [`clip_stem`] (so a UI can label the switch
+/// `play_item_index` / `clip_stem` (so a UI can label the switch
 /// boundary by chapter / clip number).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
@@ -1173,7 +1173,7 @@ impl TitleSource {
     ///    upfront check in [`Disc::open_title_with_angle`]) — an
     ///    out-of-range angle is rejected before any I/O so the source
     ///    stays usable on the previous angle.
-    /// 2. Rebuild the per-clip seek index ([`ClipSeekInfo`] list) for
+    /// 2. Rebuild the per-clip seek index (`ClipSeekInfo` list) for
     ///    `new_angle` — each PlayItem's clip stem is reselected via
     ///    [`crate::bdmv::mpls::PlayItem::angle_clip`], its `.m2ts`
     ///    size is re-measured, and its `.clpi` is re-parsed for the
@@ -1961,7 +1961,7 @@ pub struct Track {
     /// The `stream_entry()` that listed this stream — type 1 / 3 / 4
     /// streams live in the PlayItem's own clip, type 2 streams in a
     /// sub-clip reached through a SubPath (see
-    /// [`StreamEntry`](crate::StreamEntry)). [`Disc::open_track`]
+    /// [`StreamEntry`]). [`Disc::open_track`]
     /// streams the right clip set for either.
     pub entry: StreamEntry,
     /// Stems of the clips carrying the stream (`STREAM/<stem>.m2ts`),

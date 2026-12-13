@@ -9,7 +9,7 @@
 //!      host-authentication handshake — the file is plain-text-
 //!      readable through the filesystem.
 //!   3. Resolve a VUK by walking the four-tier cascade in
-//!      [`resolve_aacs_entry`]: env-var overrides, then KEYDB.cfg
+//!      `resolve_aacs_entry`: env-var overrides, then KEYDB.cfg
 //!      line scan, then the local VUK cache, then online derivation.
 //!      Env-var overrides accept any of: `OXIDEAV_AACS_VUK=<32 hex>`
 //!      (a complete Volume Unique Key, short-circuits the cascade),

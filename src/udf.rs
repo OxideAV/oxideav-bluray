@@ -25,7 +25,7 @@
 //! - Allocation Extent Descriptor continuation chains (§14.5 / §12
 //!   figure 7): an allocation descriptor with `extent_type == 3`
 //!   terminates its field (§12) and names the extent holding the next
-//!   AED (Tag 258) + further descriptors; [`UdfDisc::read_file_entry`]
+//!   AED (Tag 258) + further descriptors; `UdfDisc::read_file_entry`
 //!   follows the chain (depth-capped) so [`FileEntry::extents`] sees
 //!   the full flattened sequence. [`FileEntry::parse`] alone (no
 //!   reader) surfaces the unresolved pointer via
@@ -926,7 +926,7 @@ pub struct FileEntry {
     pub ad_type: AdType,
     /// Unresolved pointer to a continuation extent of allocation
     /// descriptors (§12 / §14.5), when the in-entry AD field ended in
-    /// an `extent_type == 3` descriptor. [`UdfDisc::read_file_entry`]
+    /// an `extent_type == 3` descriptor. `UdfDisc::read_file_entry`
     /// follows the chain and leaves this `None`; it stays `Some` only
     /// when [`FileEntry::parse`] is called without a disc reader, in
     /// which case [`Self::extents`] is incomplete.
@@ -1159,7 +1159,7 @@ impl FileEntry {
     /// `ad_type == EmbeddedInIcb` — use [`Self::embedded_data`].
     /// Incomplete while [`Self::continuation`] is `Some` (an
     /// unresolved §14.5 AED chain — resolved automatically when the
-    /// entry came through [`UdfDisc::read_file_entry`]).
+    /// entry came through `UdfDisc::read_file_entry`).
     pub fn extents(&self) -> Vec<AllocExtent> {
         match self.ad_type {
             AdType::Short => self
@@ -1433,7 +1433,7 @@ impl<R: Read + Seek> UdfDisc<R> {
     /// Read the full content of a file, materialised into a `Vec<u8>`.
     /// Bounded by `information_length`. Suitable for BDMV control
     /// files (kilobytes); not for `.m2ts` (gigabytes — use
-    /// [`Self::open_file_reader`] instead).
+    /// `Self::open_file_reader` instead).
     pub fn read_file(&mut self, icb: LongAd) -> Result<Vec<u8>> {
         let fe = self.read_file_entry(icb)?;
         let want = fe.information_length as usize;

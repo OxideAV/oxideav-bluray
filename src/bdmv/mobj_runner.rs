@@ -4,7 +4,7 @@
 //! `MovieObject.bdmv` holds an *array* of Movie Objects, and control flows
 //! between them: `JumpObject` switches object, `CallObject` switches object
 //! after pushing a resume point, and `Resume` pops back. This module ties
-//! the VM to the [`MovieObjects`](super::movie_object::MovieObjects) table
+//! the VM to the [`MovieObjects`] table
 //! so a caller can run from an entry Movie Object and let the runner follow
 //! the inter-object branches itself, sharing one register file across the
 //! whole run.
