@@ -287,7 +287,7 @@ bluray://                          → auto-detect first BD-ROM mount
   `.clpi` pair at a keyframe-aligned title PTS, without dropping the
   decryptor or recreating the source. The convenience
   `TitleSource::switch_angle(new_angle)` lands on the next
-  [`angle_change_points`](#) boundary at or after the current output
+  [`angle_change_points`](src/disc.rs) boundary at or after the current output
   position — the typical "user pressed the angle button mid-playback"
   UI path. Both validate `new_angle` against every PlayItem up front
   and leave the source untouched on rejection
