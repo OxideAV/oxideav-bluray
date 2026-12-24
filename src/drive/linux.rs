@@ -46,21 +46,31 @@
 //! for the response.
 
 // Lib-root lint is `deny(unsafe_code)` — this module needs raw
-// `ioctl(SG_IO)` + `close(fd)`, so opt the whole module in.
+// `openat` + `ioctl(CDROM_SEND_PACKET)`, so opt the whole module in. Both
+// are direct system calls through oscall, so the transport needs no libc
+// and also works in static fullrust builds.
 #![allow(unsafe_code)]
 
 use super::DriveError;
+use oscall::OwnedHandle;
 use oxideav_aacs::AacsError;
 use oxideav_aacs::mmc::{
     DataDirection, DriveCommand, MMC_CDB_LEN, ReadDiscStructure, ScsiResponse,
     parse_volume_id_response,
 };
-use std::os::unix::fs::OpenOptionsExt as _;
-use std::os::unix::io::{IntoRawFd, RawFd};
+use std::ffi::{c_ulong, c_void};
 use std::path::{Path, PathBuf};
 
 /// `CDROM_SEND_PACKET` ioctl number — defined in `<linux/cdrom.h>`.
-const CDROM_SEND_PACKET: libc::c_ulong = 0x5393;
+const CDROM_SEND_PACKET: c_ulong = 0x5393;
+
+/// `openat(2)` flags from `<asm-generic/fcntl.h>`, the same on every
+/// architecture oscall supports.
+const O_RDONLY: usize = 0;
+const O_NONBLOCK: usize = 0o4000;
+const O_CLOEXEC: usize = 0o2000000;
+/// `openat(2)`'s "relative to the current directory" descriptor.
+const AT_FDCWD: i32 = -100;
 
 /// `data_direction` constants from `<linux/cdrom.h>`.
 const CGC_DATA_WRITE: u8 = 1;
@@ -89,7 +99,7 @@ struct CdromGenericCommand {
     data_direction: u8,
     quiet: i32,
     timeout: i32,
-    unused: *mut libc::c_void,
+    unused: *mut c_void,
 }
 
 /// Linux optical-drive transport for MMC commands.
@@ -100,7 +110,7 @@ struct CdromGenericCommand {
 /// ATAPI-bridge / IDE drives transparently — the kernel's CD-ROM
 /// driver routes the packet to whichever transport backs the device.
 pub struct CdromDrive {
-    fd: RawFd,
+    device: OwnedHandle,
 }
 
 /// Alias kept for callers that still reference `SgDrive`. The
@@ -112,28 +122,30 @@ impl CdromDrive {
     /// Open the given block device for SG_IO traffic. The path is
     /// typically `/dev/sr0`.
     pub fn open(dev_path: &Path) -> Result<Self, DriveError> {
-        let f = std::fs::OpenOptions::new()
-            .read(true)
-            .custom_flags(libc::O_NONBLOCK | libc::O_CLOEXEC)
-            .open(dev_path)
-            .map_err(|e| {
-                DriveError::Mmc(format!(
-                    "open({}) for SG_IO failed: {e}",
-                    dev_path.display()
-                ))
-            })?;
-        Ok(Self {
-            fd: f.into_raw_fd(),
+        // O_NONBLOCK lets the open succeed on a drive with no disc or a
+        // tray that is still loading.
+        let fd = oscall::raw::with_cstr(dev_path.as_os_str(), |path| {
+            // Safety: `path` is NUL-terminated and outlives the call.
+            unsafe {
+                oscall::raw::linux::syscall!(
+                    OPENAT,
+                    AT_FDCWD,
+                    path.as_ptr(),
+                    O_RDONLY | O_NONBLOCK | O_CLOEXEC,
+                    0
+                )
+            }
         })
-    }
-}
-
-impl Drop for CdromDrive {
-    fn drop(&mut self) {
-        // Safety: we own the fd from open(); ignore close errors.
-        unsafe {
-            libc::close(self.fd);
-        }
+        .map_err(|e| {
+            DriveError::Mmc(format!(
+                "open({}) for SG_IO failed: {e}",
+                dev_path.display()
+            ))
+        })?;
+        // Safety: a successful `openat` returns a new descriptor nobody
+        // else owns; the handle closes it on drop.
+        let device = unsafe { OwnedHandle::from_raw(fd as i32) };
+        Ok(Self { device })
     }
 }
 
@@ -182,20 +194,19 @@ impl DriveCommand for CdromDrive {
         // Safety: `cgc` is a valid `cdrom_generic_command` with stable
         // pointers (`buffer`, `sense`) that outlive the ioctl call.
         let rc = unsafe {
-            libc::ioctl(
-                self.fd,
+            oscall::io::unix::ioctl(
+                &self.device,
                 CDROM_SEND_PACKET,
-                &mut cgc as *mut CdromGenericCommand,
+                (&mut cgc as *mut CdromGenericCommand).cast::<c_void>(),
             )
         };
-        if rc != 0 {
+        if let Err(errno) = rc {
             // The kernel returns -1 + errno on transport failure AND on
             // CHECK CONDITION (it stuffs sense into the buffer and
             // returns EIO). Distinguish by inspecting `cgc.stat`:
             // non-zero status means the drive replied (just not GOOD)
             // and we should pass the response up rather than report a
             // transport error.
-            let errno = std::io::Error::last_os_error();
             if cgc.stat == 0 {
                 return Err(AacsError::Io(format!(
                     "ioctl(CDROM_SEND_PACKET) failed: {errno} (opcode=0x{:02x})",

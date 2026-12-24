@@ -93,7 +93,7 @@ pub fn read_volume_id(disc_root: &Path) -> Result<[u8; 16], DriveError> {
 /// Currently wired only for the Linux SG_IO transport. macOS already
 /// reads VID without AKE via IOKit's `MMCDeviceInterface`; Windows
 /// (SPTI) returns `Unimplemented` for now.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "fullrust"))]
 pub fn read_volume_id_with_ake(
     disc_root: &Path,
     host_cert: &[u8; 92],
@@ -105,7 +105,7 @@ pub fn read_volume_id_with_ake(
 /// Stub on non-Linux platforms — AKE wiring is only Linux-side for
 /// now (macOS uses IOKit's `ReadDiscStructure` which doesn't need
 /// AKE; Windows SPTI plumbing isn't yet in this crate).
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "fullrust")))]
 pub fn read_volume_id_with_ake(
     _disc_root: &Path,
     _host_cert: &[u8; 92],
@@ -118,7 +118,7 @@ pub fn read_volume_id_with_ake(
 #[path = "drive/macos.rs"]
 mod platform;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "fullrust"))]
 #[path = "drive/linux.rs"]
 mod platform;
 
@@ -126,7 +126,12 @@ mod platform;
 #[path = "drive/windows.rs"]
 mod platform;
 
-#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+#[cfg(not(any(
+    target_os = "macos",
+    target_os = "linux",
+    target_os = "fullrust",
+    target_os = "windows"
+)))]
 mod platform {
     use super::DriveError;
     use std::path::Path;
