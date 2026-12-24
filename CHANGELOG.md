@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.6](https://github.com/OxideAV/oxideav-bluray/compare/v0.0.5...v0.0.6) - 2026-12-24
+
+### Other
+
+- Send MMC packets with oscall and build the drive for fullrust
+
 ## [0.0.5](https://github.com/OxideAV/oxideav-bluray/compare/v0.0.4...v0.0.5) - 2026-12-13
 
 ### Other
