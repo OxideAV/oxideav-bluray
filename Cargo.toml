@@ -56,7 +56,7 @@ aacs-online = ["aacs"]
 # Optional under the `registry` feature so consumers can depend on
 # `oxideav-bluray` with `default-features = false` and avoid the
 # framework dependency tree entirely.
-oxideav-core = { version = "0.1", optional = true }
+oxideav-core = { version = "0.3", optional = true }
 # Optional under the `aacs` feature. Provides the AES-128-CBC content
 # scrambling + KEYDB.cfg parser + MKB / Unit_Key_RO.inf parsers the
 # source driver needs to decrypt commercial BD-ROM content.
